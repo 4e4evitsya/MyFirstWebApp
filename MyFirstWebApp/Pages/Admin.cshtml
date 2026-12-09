@@ -1,0 +1,9 @@
+@page
+@{ ViewData["Title"] = "Администрирование"; }
+
+<h2>Администрирование</h2>
+<div class="card">
+    <p>Страница доступна ролям AppAdmin, db_owner и sysadmin.</p>
+    <p class="muted">Проверка выполняется по ролям, которые SQL Server вернул при входе.</p>
+    <a class="btn" asp-page="/Products">Управление каталогом</a>
+</div>

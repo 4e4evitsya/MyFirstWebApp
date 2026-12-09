@@ -1,0 +1,51 @@
+@page "{id:int?}"
+@model MyFirstWebApp.Pages.EditProductModel
+@{ ViewData["Title"] = "Редактирование"; }
+
+<h2>✏️ Редактирование товара</h2>
+
+@if (Model.Error != null)
+{
+    <div class="alert alert-err">@Model.Error</div>
+}
+
+<div asp-validation-summary="All" class="alert alert-err"></div>
+
+<div class="card" style="max-width:640px">
+    <form method="post" style="display:flex; flex-direction:column; gap:14px">
+        <input type="hidden" asp-for="ProductId" />
+
+        <label>Название
+            <input asp-for="Name" style="width:100%" />
+        </label>
+
+        <label>Категория
+            <select asp-for="CategoryId" style="width:100%">
+                @foreach (var c in Model.Categories) { <option value="@c.Id">@c.Name</option> }
+            </select>
+        </label>
+
+        <label>Производитель
+            <select asp-for="ManufacturerId" style="width:100%">
+                @foreach (var m in Model.Manufacturers) { <option value="@m.Id">@m.Name</option> }
+            </select>
+        </label>
+
+        <label>SKU
+            <input asp-for="Sku" style="width:100%" />
+        </label>
+
+        <label>Цена
+            <input asp-for="Price" type="number" step="0.01" style="width:100%" />
+        </label>
+
+        <label>Гарантия, мес.
+            <input asp-for="Warranty" type="number" style="width:100%" />
+        </label>
+
+        <div class="form-row">
+            <button type="submit" class="btn">Сохранить</button>
+            <a asp-page="/Products" class="btn btn-light">Отмена</a>
+        </div>
+    </form>
+</div>

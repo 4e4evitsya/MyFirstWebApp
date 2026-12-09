@@ -1,0 +1,64 @@
+﻿@using System.Security.Claims
+@inject MyFirstWebApp.Services.ProductService CartSvc
+@{
+    var page = ViewContext.RouteData.Values["page"]?.ToString();
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var role = User.FindAll(ClaimTypes.Role).Select(c => c.Value).FirstOrDefault();
+    int cartCount = 0;
+    if (isAuth)
+    {
+        try { cartCount = await CartSvc.CartCountAsync(); } catch { }
+    }
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - CompZone</title>
+    <script>document.documentElement.dataset.theme = localStorage.getItem('theme') || 'light';</script>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+@if (isAuth)
+{
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a class="brand" asp-page="/Index">CompZone</a>
+            <nav class="nav">
+                <a asp-page="/Index" class="@(page == "/Index" ? "active" : "")">Главная</a>
+                <a asp-page="/Products" class="@(page == "/Products" ? "active" : "")">Каталог</a>
+                <a asp-page="/Cart" class="@(page == "/Cart" ? "active" : "")">Корзина (@cartCount)</a>
+                @if (User.IsInRole("AppAdmin"))
+                {
+                    <a asp-page="/Audit" class="@(page == "/Audit" ? "active" : "")">Журнал</a>
+                    <a asp-page="/Admin" class="@(page == "/Admin" ? "active" : "")">Администрирование</a>
+                }
+            </nav>
+            <div class="user">
+                <span class="user-name">@User.Identity!.Name</span>
+                @if (role != null) { <span class="muted" style="color:#9aa0a6">(@role)</span> }
+                <button type="button" class="btn btn-ghost btn-sm" onclick="toggleTheme()">Тема</button>
+                <form method="post" asp-page="/Logout">
+                    <button type="submit" class="btn btn-ghost btn-sm">Выйти</button>
+                </form>
+            </div>
+        </div>
+    </header>
+}
+<main class="container">
+    @RenderBody()
+</main>
+
+<footer class="footer">CompZone, @DateTime.Now.Year. Учебный проект ASP.NET Core и SQL Server</footer>
+
+<script>
+    function toggleTheme() {
+        const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = t;
+        localStorage.setItem('theme', t);
+    }
+    setTimeout(() => document.querySelectorAll('.alert').forEach(a => a.style.display = 'none'), 4000);
+</script>
+</body>
+</html>

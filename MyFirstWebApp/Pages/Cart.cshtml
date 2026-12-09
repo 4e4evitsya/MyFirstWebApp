@@ -1,0 +1,66 @@
+@page
+@model MyFirstWebApp.Pages.CartModel
+@{ ViewData["Title"] = "Корзина"; }
+
+<h2>Корзина</h2>
+
+@if (Model.Message != null)
+{
+    <div class="alert alert-ok">@Model.Message</div>
+}
+@if (Model.Error != null)
+{
+    <div class="alert alert-err">@Model.Error</div>
+}
+
+<div class="card">
+@if (Model.Items.Count == 0)
+{
+    <p style="font-size:1.1rem; margin:0 0 12px">К сожалению, пока пуста</p>
+    <a class="btn" asp-page="/Products">Перейти в каталог</a>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Товар</th><th>SKU</th>
+                    <th class="num">Цена</th><th class="num">Кол-во</th>
+                    <th class="num">Сумма</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var i in Model.Items)
+            {
+                <tr>
+                    <td>@i.Name</td>
+                    <td class="muted">@i.Sku</td>
+                    <td class="num">@i.Price.ToString("N2")</td>
+                    <td class="num">
+                        <form method="post" asp-page-handler="SetQty" asp-route-id="@i.ProductId" class="form-row" style="justify-content:flex-end">
+                            <input name="qty" type="number" min="0" value="@i.Qty" style="width:70px" />
+                            <button type="submit" class="btn btn-light btn-sm">Обновить</button>
+                        </form>
+                    </td>
+                    <td class="num"><strong>@i.Total.ToString("N2")</strong></td>
+                    <td class="num">
+                        <form method="post" asp-page-handler="Remove" asp-route-id="@i.ProductId">
+                            <button type="submit" class="btn btn-danger btn-sm">Убрать</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+
+    <p class="count">Итого: <strong>@Model.Total.ToString("N2")</strong></p>
+
+    <div class="form-row" style="margin-top:12px">
+        <form method="post" asp-page-handler="Checkout"><button type="submit" class="btn">Оформить</button></form>
+        <form method="post" asp-page-handler="Clear"><button type="submit" class="btn btn-light">Очистить</button></form>
+        <a class="btn btn-light" asp-page="/Products">Продолжить покупки</a>
+    </div>
+}
+</div>

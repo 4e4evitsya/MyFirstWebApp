@@ -1,0 +1,35 @@
+@page
+@model MyFirstWebApp.Pages.AuditModel
+@{ ViewData["Title"] = "Журнал действий"; }
+
+<h2>Журнал действий</h2>
+
+<div class="card">
+    <form method="get" class="filters">
+        <input name="Login" value="@Model.Login" placeholder="Фильтр по пользователю" />
+        <button type="submit" class="btn">Показать</button>
+        <a asp-page="/Audit" class="btn btn-light">Сбросить</a>
+    </form>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr><th>Время</th><th>Пользователь</th><th>Действие</th><th>Подробности</th></tr>
+            </thead>
+            <tbody>
+            @foreach (var r in Model.Rows)
+            {
+                <tr>
+                    <td class="muted" style="white-space:nowrap">@r.At.ToString("dd.MM.yyyy HH:mm:ss")</td>
+                    <td>@r.Login</td>
+                    <td><span class="badge">@r.Action</span></td>
+                    <td>@r.Details</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <p class="count">Показаны последние записи (не более 200): <strong>@Model.Rows.Count</strong></p>
+</div>

@@ -1,0 +1,16 @@
+@page
+@model MyFirstWebApp.Pages.AccessDeniedModel
+@{ ViewData["Title"] = "Доступ запрещён"; }
+
+<div class="auth-wrap">
+    <div class="card auth-card">
+        <h2>Access denied</h2>
+        <p><strong>Доступ запрещён</strong></p>
+        <p class="muted">У вашей учётной записи недостаточно прав. Через 3 секунды вы будете перенаправлены на страницу входа.</p>
+        <a class="btn" href="/Login">Перейти ко входу</a>
+    </div>
+</div>
+
+<script>
+    setTimeout(function () { window.location.href = "/Login"; }, 3000);
+</script>

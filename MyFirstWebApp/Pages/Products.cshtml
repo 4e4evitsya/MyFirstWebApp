@@ -1,0 +1,122 @@
+@page
+@model MyFirstWebApp.Pages.ProductsModel
+@{
+    ViewData["Title"] = "Каталог";
+
+    string SortLink(string col) => Url.Page("/Products", new {
+        Model.Search, Model.CategoryId, Model.ManufacturerId, Model.MinPrice, Model.MaxPrice,
+        Sort = col, Desc = Model.Sort == col && !Model.Desc })!;
+}
+
+<div class="page-head">
+    <h2>Каталог товаров</h2>
+</div>
+
+@if (Model.Message != null)
+{
+    <div class="alert @(Model.IsError ? "alert-err" : "alert-ok")">@Model.Message</div>
+}
+
+<div class="card">
+    <form method="get" class="filters">
+        <input name="Search" value="@Model.Search" placeholder="🔍 Название или SKU" />
+
+        <select name="CategoryId">
+            <option value="">Все категории</option>
+            @foreach (var c in Model.Categories)
+            {
+                <option value="@c.Id" selected="@(c.Id == Model.CategoryId)">@c.Name</option>
+            }
+        </select>
+
+        <select name="ManufacturerId">
+            <option value="">Все производители</option>
+            @foreach (var m in Model.Manufacturers)
+            {
+                <option value="@m.Id" selected="@(m.Id == Model.ManufacturerId)">@m.Name</option>
+            }
+        </select>
+
+        <input name="MinPrice" type="number" step="0.01" value="@Model.MinPrice" placeholder="Цена от" style="width:110px" />
+        <input name="MaxPrice" type="number" step="0.01" value="@Model.MaxPrice" placeholder="Цена до" style="width:110px" />
+
+        <button type="submit" class="btn">Найти</button>
+        <a asp-page="/Products" class="btn btn-light">Сбросить</a>
+    </form>
+</div>
+
+<div class="card">
+    <div class="table-wrap">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th><a href="@SortLink("name")">Название ⇅</a></th>
+                    <th>Категория</th>
+                    <th>Производитель</th>
+                    <th>SKU</th>
+                    <th class="num"><a href="@SortLink("price")">Цена ⇅</a></th>
+                    <th class="num">Гарантия</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var p in Model.Items)
+            {
+                <tr>
+                    <td><strong>@p.Name</strong></td>
+                    <td><span class="badge badge-blue">@p.Category</span></td>
+                    <td>@p.Manufacturer</td>
+                    <td class="muted">@p.Sku</td>
+                    <td class="num"><strong>@p.Price.ToString("N2")</strong></td>
+                    <td class="num">@(p.Warranty.HasValue ? p.Warranty + " мес." : "—")</td>
+                    <td class="num">
+                        <div class="row-actions">
+                            <form method="post" asp-page-handler="Cart" asp-route-id="@p.Id">
+    <button type="submit" class="btn btn-sm">В корзину</button>
+</form>
+                            <a class="btn btn-light btn-sm" asp-page="/EditProduct" asp-route-id="@p.Id">Изменить</a>
+                            <form method="post" asp-page-handler="Delete" asp-route-id="@p.Id"
+                                  onsubmit="return confirm('Удалить товар?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Удалить</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    <p class="count">Найдено: <strong>@Model.TotalCount</strong></p>
+
+    @if (Model.TotalPages > 1)
+    {
+        <div class="pager">
+            @for (var i = 1; i <= Model.TotalPages; i++)
+            {
+                <a class="@(i == Model.PageNo ? "active" : "")"
+                   href="@Url.Page("/Products", new { Model.Search, Model.CategoryId, Model.ManufacturerId,
+                                                      Model.MinPrice, Model.MaxPrice, Model.Sort, Model.Desc, PageNo = i })">@i</a>
+            }
+        </div>
+    }
+</div>
+
+@if (User.IsInRole("AppAdmin"))
+{
+    <div class="card">
+        <h3>Добавить товар</h3>
+        <form method="post" asp-page-handler="Add" class="form-row">
+            <input asp-for="NewName" placeholder="Название" required />
+            <select asp-for="NewCategoryId">
+                @foreach (var c in Model.Categories) { <option value="@c.Id">@c.Name</option> }
+            </select>
+            <select asp-for="NewManufacturerId">
+                @foreach (var m in Model.Manufacturers) { <option value="@m.Id">@m.Name</option> }
+            </select>
+            <input asp-for="NewSku" placeholder="SKU" required style="width:130px" />
+            <input asp-for="NewPrice" type="number" step="0.01" placeholder="Цена" required style="width:110px" />
+            <input asp-for="NewWarranty" type="number" placeholder="Гарантия, мес." required style="width:140px" />
+            <button type="submit" class="btn">Добавить</button>
+        </form>
+    </div>
+}

@@ -1,0 +1,50 @@
+﻿@page
+@using System.Security.Claims
+@inject MyFirstWebApp.Services.ProductService Products
+@{
+    ViewData["Title"] = "Главная";
+    var all = await Products.SearchAsync(null, null, null, null, null);
+}
+
+<h2>Здравствуйте, @User.Identity!.Name</h2>
+<p class="muted">Ниже данные учётной записи, полученные от SQL Server.</p>
+
+<div class="grid">
+    <div class="card">
+        <h3>Роли</h3>
+        <div class="badges">
+            @foreach (var r in User.FindAll(ClaimTypes.Role))
+            {
+                <span class="badge">@r.Value</span>
+            }
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Права на схему dbo</h3>
+        <div class="badges">
+            @foreach (var p in User.FindAll("perm"))
+            {
+                <span class="badge">@p.Value</span>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="grid">
+    <div class="card"><h3>Товаров</h3><p class="stat">@all.Count</p></div>
+    <div class="card"><h3>Средняя цена</h3><p class="stat">@(all.Count > 0 ? all.Average(p => p.Price).ToString("N2") : "—")</p></div>
+    <div class="card"><h3>Максимальная цена</h3><p class="stat">@(all.Count > 0 ? all.Max(p => p.Price).ToString("N2") : "—")</p></div>
+    <div class="card"><h3>Минимальная цена</h3><p class="stat">@(all.Count > 0 ? all.Min(p => p.Price).ToString("N2") : "—")</p></div>
+</div>
+
+<div class="card">
+    <h3>Разделы</h3>
+    <div class="form-row">
+        <a class="btn" asp-page="/Products">Каталог товаров</a>
+        @if (User.IsInRole("AppAdmin"))
+        {
+            <a class="btn btn-light" asp-page="/Admin">Администрирование</a>
+        }
+    </div>
+</div>

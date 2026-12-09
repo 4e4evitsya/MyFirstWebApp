@@ -1,0 +1,26 @@
+@page
+@model MyFirstWebApp.Pages.LoginModel
+@{ ViewData["Title"] = "Вход"; }
+
+<div class="auth-wrap">
+    <div class="card auth-card">
+        <h2>Вход в систему</h2>
+        <p class="muted">Используйте учётную запись SQL Server</p>
+
+        @if (!string.IsNullOrEmpty(Model.Error))
+        {
+            <div class="alert alert-err">@Model.Error</div>
+        }
+
+        <form method="post">
+            <input asp-for="Login" placeholder="Логин" autofocus />
+            <input asp-for="Password" type="password" placeholder="Пароль" />
+            <label>
+                <input type="checkbox"
+                       onclick="document.getElementById('Password').type = this.checked ? 'text' : 'password'" />
+                Показать пароль
+            </label>
+            <button type="submit" class="btn">Войти</button>
+        </form>
+    </div>
+</div>
